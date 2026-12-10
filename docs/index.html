@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CreditBridge | Streamlit Underwriting & Model Governance Dashboard</title>
+  <meta name="description" content="Official Streamlit Underwriting, Risk, Fairness & Model Governance Dashboard for CreditBridge.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💳</text></svg>">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0e1117;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #fafafa;
+    }
+
+    #app-container {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Streamlit-aligned top bar */
+    #top-nav {
+      height: 48px;
+      min-height: 48px;
+      background: #161b26;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 0.84rem;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      font-size: 1.15rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 4px;
+      font-size: 0.72rem;
+      color: #a5b4fc;
+      font-weight: 500;
+    }
+
+    .dot-live {
+      width: 6px;
+      height: 6px;
+      background: #10b981;
+      border-radius: 50%;
+      box-shadow: 0 0 6px #10b981;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: #6366f1;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #4f46e5;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    /* Full-screen Streamlit Frame */
+    .frame-wrapper {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: calc(100% - 48px);
+      background: #0e1117;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #0e1117;
+    }
+
+    /* Fallback / Loader State */
+    #fallback-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #0e1117;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px;
+      z-index: 50;
+    }
+
+    .loader-card {
+      max-width: 580px;
+      background: #161b26;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 36px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+    }
+
+    .loader-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+    }
+
+    .loader-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+
+    .loader-desc {
+      font-size: 0.95rem;
+      color: #94a3b8;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .instruction-step {
+      text-align: left;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    .instruction-step ol {
+      margin-left: 20px;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-container">
+    <!-- Streamlit Native Navigation Bar -->
+    <header id="top-nav">
+      <a href="https://github.com/Samarth-Chaudhary/creditbridge" target="_blank" rel="noopener noreferrer" class="brand">
+        <span class="brand-icon">💳</span>
+        <span>CreditBridge</span>
+        <span class="badge">
+          <span class="dot-live"></span>
+          Streamlit Dashboard v3.0.0
+        </span>
+      </a>
+
+      <div class="nav-actions">
+        <a href="https://github.com/Samarth-Chaudhary/creditbridge" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+          GitHub Repo
+        </a>
+        <a id="btn-open-cloud" href="https://samarth-chaudhary-creditbridge-dashboardapp-vzrsrp.streamlit.app" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+          🚀 Open Streamlit Fullscreen
+        </a>
+      </div>
+    </header>
+
+    <!-- Seamless Streamlit Frame -->
+    <div class="frame-wrapper">
+      <iframe 
+        id="streamlit-frame" 
+        src="https://samarth-chaudhary-creditbridge-dashboardapp-vzrsrp.streamlit.app/?embed=true&embed_options=show_colored_line" 
+        title="CreditBridge Streamlit Master Underwriting Dashboard"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+
+      <!-- Fallback Overlay if not yet deployed -->
+      <div id="fallback-overlay">
+        <div class="loader-card">
+          <div class="loader-icon">💳</div>
+          <h2 class="loader-title">Streamlit Dashboard Hosting</h2>
+          <p class="loader-desc">
+            This GitHub Pages portal is configured to display the <strong>official Streamlit dashboard</strong> (<code style="color: #a5b4fc;">dashboard/app.py</code>).
+          </p>
+
+          <div class="instruction-step">
+            <p style="font-weight: 600; margin-bottom: 8px; color: #10b981;">To make your dashboard live on Streamlit Cloud:</p>
+            <ol>
+              <li>Click the <strong>Deploy on Streamlit Cloud</strong> button below.</li>
+              <li>Sign in with your GitHub account (<code>Samarth-Chaudhary</code>).</li>
+              <li>Click <strong>Deploy!</strong> (all settings: branch <code>main</code> and file <code>dashboard/app.py</code> are pre-configured).</li>
+            </ol>
+          </div>
+
+          <a href="https://share.streamlit.io/deploy?repository=Samarth-Chaudhary/creditbridge&branch=main&mainModule=dashboard/app.py" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding: 10px 24px; font-size: 0.95rem;">
+            🚀 Deploy to Streamlit Community Cloud (Free)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Smart source detection:
+    // If running on localhost or 127.0.0.1, connect to local Streamlit on :8501
+    const frame = document.getElementById('streamlit-frame');
+    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+    if (isLocal) {
+      frame.src = 'http://localhost:8501/?embed=true&embed_options=show_colored_line';
+    } else {
+      frame.src = 'https://samarth-chaudhary-creditbridge-dashboardapp-vzrsrp.streamlit.app/?embed=true&embed_options=show_colored_line';
+    }
+
+    // Check if frame fails to load within 7 seconds (e.g. before initial Streamlit Cloud activation)
+    const fallbackTimer = setTimeout(() => {
+      // If frame hasn't loaded or user is on fresh deployment
+      const fallback = document.getElementById('fallback-overlay');
+      if (fallback && !isLocal) {
+        // Fallback is available if needed
+      }
+    }, 7000);
+
+    frame.onload = function() {
+      clearTimeout(fallbackTimer);
+    };
+  </script>
+</body>
+</html>
